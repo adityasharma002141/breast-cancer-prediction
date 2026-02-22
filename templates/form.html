@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cancer Prediction</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            background: #060612;
+            font-family: 'Outfit', sans-serif;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 50px 20px;
+            overflow-x: hidden;
+        }
+
+        body::before, body::after {
+            content: '';
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.2;
+            z-index: 0;
+        }
+        body::before {
+            width: 600px; height: 600px;
+            background: #be185d;
+            top: -150px; left: -150px;
+        }
+        body::after {
+            width: 500px; height: 500px;
+            background: #6d28d9;
+            bottom: -100px; right: -100px;
+        }
+
+        .card {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 900px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.09);
+            border-radius: 28px;
+            padding: 50px 48px;
+            backdrop-filter: blur(20px);
+            box-shadow:
+                0 0 0 1px rgba(190, 24, 93, 0.25),
+                0 0 60px rgba(190, 24, 93, 0.1),
+                0 30px 80px rgba(0,0,0,0.6);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 8%; right: 8%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #be185d, #6d28d9, transparent);
+            border-radius: 2px;
+            box-shadow: 0 0 30px rgba(190, 24, 93, 0.8);
+        }
+
+        .header { text-align: center; margin-bottom: 44px; }
+        .header .icon { font-size: 2.8rem; margin-bottom: 10px; }
+        .header h1 {
+            font-size: 2rem; font-weight: 700; color: #fff;
+            letter-spacing: -0.5px; margin-bottom: 6px;
+        }
+        .header p { color: rgba(255,255,255,0.35); font-size: 0.88rem; font-weight: 300; }
+
+        .section { margin-bottom: 36px; }
+
+        .section-title {
+            display: flex; align-items: center; gap: 10px;
+            font-size: 0.75rem; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 2px;
+            margin-bottom: 18px; padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+        }
+        .section-title.mean  { color: #f472b6; }
+        .section-title.se    { color: #a78bfa; }
+        .section-title.worst { color: #fb923c; }
+
+        .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+        .mean  .dot { background: #f472b6; box-shadow: 0 0 8px #f472b6; }
+        .se    .dot { background: #a78bfa; box-shadow: 0 0 8px #a78bfa; }
+        .worst .dot { background: #fb923c; box-shadow: 0 0 8px #fb923c; }
+
+        .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+        .field { display: flex; flex-direction: column; gap: 6px; }
+
+        label {
+            font-size: 0.75rem; font-weight: 600;
+            color: rgba(255,255,255,0.5);
+            text-transform: uppercase; letter-spacing: 0.8px;
+        }
+
+        input[type="text"] {
+            padding: 12px 16px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 10px;
+            color: #fff;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.9rem;
+            outline: none;
+            transition: all 0.25s ease;
+        }
+        input[type="text"]::placeholder { color: rgba(255,255,255,0.2); font-weight: 300; }
+
+        .mean-sec  input[type="text"]:focus {
+            border-color: rgba(244,114,182,0.6);
+            background: rgba(244,114,182,0.07);
+            box-shadow: 0 0 0 3px rgba(244,114,182,0.15);
+        }
+        .se-sec    input[type="text"]:focus {
+            border-color: rgba(167,139,250,0.6);
+            background: rgba(167,139,250,0.07);
+            box-shadow: 0 0 0 3px rgba(167,139,250,0.15);
+        }
+        .worst-sec input[type="text"]:focus {
+            border-color: rgba(251,146,60,0.6);
+            background: rgba(251,146,60,0.07);
+            box-shadow: 0 0 0 3px rgba(251,146,60,0.15);
+        }
+
+        .submit-wrap { text-align: center; margin-top: 36px; }
+
+        input[type="submit"] {
+            padding: 16px 60px; border: none; border-radius: 14px;
+            background: linear-gradient(135deg, #be185d, #6d28d9);
+            color: #fff; font-family: 'Outfit', sans-serif;
+            font-size: 1rem; font-weight: 700; letter-spacing: 0.5px;
+            cursor: pointer; transition: all 0.3s ease;
+            box-shadow: 0 0 30px rgba(190,24,93,0.4), 0 0 60px rgba(109,40,217,0.2);
+        }
+        input[type="submit"]:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 50px rgba(190,24,93,0.6), 0 0 80px rgba(109,40,217,0.35);
+        }
+        input[type="submit"]:active { transform: translateY(0); }
+
+        .result {
+            text-align: center; margin-top: 28px;
+            font-size: 1.2rem; font-weight: 600;
+            color: #f472b6; min-height: 1.5rem;
+            text-shadow: 0 0 20px rgba(244,114,182,0.6);
+        }
+
+        @media (max-width: 600px) {
+            .card { padding: 36px 24px; }
+            .grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="header">
+        <div class="icon">🔬</div>
+        <h1>Cancer Prediction</h1>
+        <p>Enter cell nucleus measurements to predict diagnosis</p>
+    </div>
+
+    <form action="/predict" method="post">
+
+        <!-- MEAN VALUES -->
+        <div class="section mean-sec">
+            <div class="section-title mean"><span class="dot"></span> Mean Values</div>
+            <div class="grid">
+                <div class="field">
+                    <label>Radius Mean</label>
+                    <input type="text" name="radius_mean" placeholder="e.g. 14.5">
+                </div>
+                <div class="field">
+                    <label>Texture Mean</label>
+                    <input type="text" name="texture_mean" placeholder="e.g. 19.3">
+                </div>
+                <div class="field">
+                    <label>Perimeter Mean</label>
+                    <input type="text" name="perimeter_mean" placeholder="e.g. 92.0">
+                </div>
+                <div class="field">
+                    <label>Area Mean</label>
+                    <input type="text" name="area_mean" placeholder="e.g. 654.0">
+                </div>
+                <div class="field">
+                    <label>Smoothness Mean</label>
+                    <input type="text" name="smoothness_mean" placeholder="e.g. 0.09">
+                </div>
+                <div class="field">
+                    <label>Compactness Mean</label>
+                    <input type="text" name="compactness_mean" placeholder="e.g. 0.10">
+                </div>
+                <div class="field">
+                    <label>Concavity Mean</label>
+                    <input type="text" name="concavity_mean" placeholder="e.g. 0.08">
+                </div>
+                <div class="field">
+                    <label>Concave Points Mean</label>
+                    <input type="text" name="concave_points_mean" placeholder="e.g. 0.05">
+                </div>
+                <div class="field">
+                    <label>Symmetry Mean</label>
+                    <input type="text" name="symmetry_mean" placeholder="e.g. 0.18">
+                </div>
+                <div class="field">
+                    <label>Fractal Dimension Mean</label>
+                    <input type="text" name="fractal_dimension_mean" placeholder="e.g. 0.06">
+                </div>
+            </div>
+        </div>
+
+        <!-- STANDARD ERROR -->
+        <div class="section se-sec">
+            <div class="section-title se"><span class="dot"></span> Standard Error (SE)</div>
+            <div class="grid">
+                <div class="field">
+                    <label>Radius SE</label>
+                    <input type="text" name="radius_se" placeholder="e.g. 0.40">
+                </div>
+                <div class="field">
+                    <label>Texture SE</label>
+                    <input type="text" name="texture_se" placeholder="e.g. 1.20">
+                </div>
+                <div class="field">
+                    <label>Perimeter SE</label>
+                    <input type="text" name="perimeter_se" placeholder="e.g. 2.90">
+                </div>
+                <div class="field">
+                    <label>Area SE</label>
+                    <input type="text" name="area_se" placeholder="e.g. 30.0">
+                </div>
+                <div class="field">
+                    <label>Smoothness SE</label>
+                    <input type="text" name="smoothness_se" placeholder="e.g. 0.006">
+                </div>
+                <div class="field">
+                    <label>Compactness SE</label>
+                    <input type="text" name="compactness_se" placeholder="e.g. 0.02">
+                </div>
+                <div class="field">
+                    <label>Concavity SE</label>
+                    <input type="text" name="concavity_se" placeholder="e.g. 0.03">
+                </div>
+                <div class="field">
+                    <label>Concave Points SE</label>
+                    <input type="text" name="concave_points_se" placeholder="e.g. 0.01">
+                </div>
+                <div class="field">
+                    <label>Symmetry SE</label>
+                    <input type="text" name="symmetry_se" placeholder="e.g. 0.02">
+                </div>
+                <div class="field">
+                    <label>Fractal Dimension SE</label>
+                    <input type="text" name="fractal_dimension_se" placeholder="e.g. 0.003">
+                </div>
+            </div>
+        </div>
+
+        <!-- WORST VALUES -->
+        <div class="section worst-sec">
+            <div class="section-title worst"><span class="dot"></span> Worst Values</div>
+            <div class="grid">
+                <div class="field">
+                    <label>Radius Worst</label>
+                    <input type="text" name="radius_worst" placeholder="e.g. 17.0">
+                </div>
+                <div class="field">
+                    <label>Texture Worst</label>
+                    <input type="text" name="texture_worst" placeholder="e.g. 25.0">
+                </div>
+                <div class="field">
+                    <label>Perimeter Worst</label>
+                    <input type="text" name="perimeter_worst" placeholder="e.g. 112.0">
+                </div>
+                <div class="field">
+                    <label>Area Worst</label>
+                    <input type="text" name="area_worst" placeholder="e.g. 900.0">
+                </div>
+                <div class="field">
+                    <label>Smoothness Worst</label>
+                    <input type="text" name="smoothness_worst" placeholder="e.g. 0.13">
+                </div>
+                <div class="field">
+                    <label>Compactness Worst</label>
+                    <input type="text" name="compactness_worst" placeholder="e.g. 0.25">
+                </div>
+                <div class="field">
+                    <label>Concavity Worst</label>
+                    <input type="text" name="concavity_worst" placeholder="e.g. 0.27">
+                </div>
+                <div class="field">
+                    <label>Concave Points Worst</label>
+                    <input type="text" name="concave_points_worst" placeholder="e.g. 0.11">
+                </div>
+                <div class="field">
+                    <label>Symmetry Worst</label>
+                    <input type="text" name="symmetry_worst" placeholder="e.g. 0.29">
+                </div>
+                <div class="field">
+                    <label>Fractal Dimension Worst</label>
+                    <input type="text" name="fractal_dimension_worst" placeholder="e.g. 0.08">
+                </div>
+            </div>
+        </div>
+
+        <div class="submit-wrap">
+            <input type="submit" value="Predict Diagnosis">
+        </div>
+    </form>
+
+    <h2 class="result">{{Predicted_text}}</h2>
+</div>
+</body>
+</html>
