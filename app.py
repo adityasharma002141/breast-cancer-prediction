@@ -54,12 +54,13 @@ def prediction():
     predicted=model.predict(feature)
     temp=''
     if predicted[0]==[1]:
-        temp='M'
+        temp='Malignant cancer'
     else:
-        temp='B'
+        temp='Benign cancer'
     return render_template('form.html',Predicted_text=f'Cancer Stage : {temp}')
 
 
 
 if __name__=='__main__':
+
     app.run(debug=True)
